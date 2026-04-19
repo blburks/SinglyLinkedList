@@ -1,0 +1,110 @@
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null;
+  }
+}
+
+class SinglyLinkedList {
+  constructor() {
+    this.head = null;
+    this.count = 0;
+  }
+
+  prepend(value) {
+    const node = new Node(value);
+    node.next = this.head;
+    this.head = node;
+    this.count++;
+  }
+
+  append(value) {
+    const node = new Node(value);
+    if (!this.head) {
+      this.head = node;
+    } else {
+      let current = this.head;
+      while (current.next) current = current.next;
+      current.next = node;
+    }
+    this.count++;
+  }
+
+  insertAt(index, value) {
+    if (index < 0 || index > this.count) throw new RangeError('Index out of bounds');
+    if (index === 0) return this.prepend(value);
+
+    const node = new Node(value);
+    let current = this.head;
+    for (let i = 0; i < index - 1; i++) current = current.next;
+    node.next = current.next;
+    current.next = node;
+    this.count++;
+  }
+
+  removeAt(index) {
+    if (index < 0 || index >= this.count) throw new RangeError('Index out of bounds');
+
+    if (index === 0) {
+      this.head = this.head.next;
+      this.count--;
+      return;
+    }
+
+    let current = this.head;
+    for (let i = 0; i < index - 1; i++) current = current.next;
+    current.next = current.next.next;
+    this.count--;
+  }
+
+  find(predicate) {
+    const test = typeof predicate === 'function' ? predicate : (v) => v === predicate;
+    let current = this.head;
+    while (current) {
+      if (test(current.value)) return current;
+      current = current.next;
+    }
+    return null;
+  }
+
+  printAll() {
+    const values = [];
+    let current = this.head;
+    while (current) {
+      values.push(current.value);
+      current = current.next;
+    }
+    console.log(values.join(' -> '));
+  }
+}
+
+// --- Timing Benchmark ---
+const N = 100_000;
+const list = new SinglyLinkedList();
+
+// Measure prepend (insert at front)
+let start = performance.now();
+for (let i = 0; i < N; i++) list.prepend(i);
+let end = performance.now();
+console.log(`prepend x${N}: ${(end - start).toFixed(3)} ms`);
+
+// Measure removeAt(0) (delete from front)
+start = performance.now();
+for (let i = 0; i < N; i++) list.removeAt(0);
+end = performance.now();
+console.log(`removeAt(0) x${N}: ${(end - start).toFixed(3)} ms`);
+
+// --- Array Comparison ---
+const arr = [];
+
+// Measure unshift (insert at front)
+start = performance.now();
+for (let i = 0; i < N; i++) arr.unshift(i);
+end = performance.now();
+console.log(`array unshift x${N}: ${(end - start).toFixed(3)} ms`);
+
+// Measure shift (delete from front)
+start = performance.now();
+for (let i = 0; i < N; i++) arr.shift();
+end = performance.now();
+console.log(`array shift x${N}: ${(end - start).toFixed(3)} ms`);
